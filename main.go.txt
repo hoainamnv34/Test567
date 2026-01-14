@@ -1,0 +1,79 @@
+package main
+
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"fmt"
+	"html/template"
+	"net/http"
+	"time"
+)
+
+// Signature generation function
+func signFields(fields map[string]string, secretKey string) string {
+	signedFields := []string{
+		"merchant", "operation", "payment_method", "order_amount", "currency",
+		"order_invoice_number", "order_description", "customer_id",
+		"success_url", "error_url", "cancel_url",
+	}
+
+	var signed []string
+	for _, field := range signedFields {
+		if value, exists := fields[field]; exists {
+			signed = append(signed, field+"="+value)
+		}
+	}
+
+	data := fmt.Sprintf("%s", signed)
+
+	h := hmac.New(sha256.New, []byte(secretKey))
+	h.Write([]byte(data))
+	signature := base64.StdEncoding.EncodeToString(h.Sum(nil))
+
+	return signature
+}
+
+func main() {
+	merchantID := ""
+	secretKey := ""
+
+	fields := map[string]string{
+		"merchant":             merchantID,
+		"currency":             "VND",
+		"order_amount":         "100000",
+		"operation":            "PURCHASE",
+		"order_description":    "Payment for order #12345",
+		"order_invoice_number": fmt.Sprintf("INV_%d", time.Now().Unix()),
+		"customer_id":          "CUST_001",
+		"success_url":          "https://beauty5.vn",
+		"error_url":            "https://beauty5.vn",
+		"cancel_url":           "https://beauty5.vn",
+	}
+
+	fields["signature"] = signFields(fields, secretKey)
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		tmpl := `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Payment</title>
+        </head>
+        <body>
+            <form method="POST" action="https://pay-sandbox.sepay.vn/v1/checkout/init">
+                {{range $key, $value := .}}
+                    <input type="hidden" name="{{$key}}" value="{{$value}}" />
+                {{end}}
+                <button type="submit">Pay now</button>
+            </form>
+        </body>
+        </html>
+        `
+		t := template.Must(template.New("payment").Parse(tmpl))
+		t.Execute(w, fields)
+	})
+
+	fmt.Println("Server is running at http://localhost:8080")
+	http.ListenAndServe(":8080", nil)
+}

@@ -1,0 +1,7 @@
+https://pay-sandbox.sepay.vn/v1/checkout?
+
+merchant=SP-TEST-VH42B249&currency=VND&order_amount=10000&operation=PURCHASE&order_description=Thanh+toan+don+hang+DH12345&order_invoice_number=DH12345&customer_id=KH67890&success_url=https%3A%2F%2Fbeauty5.vn&error_url=https%3A%2F%2Fadmin.beauty5.vn&cancel_url=https%3A%2F%2Fadmin.beauty5.vn&signature=5B1oCsTWLLhZLtbVhntj6HDrNpjX6akPu96x9Y9TvN0%3D
+
+
+https://pgapi-sandbox.sepay.vn?
+merchant=MERCHANT_123&currency=VND&order_amount=100000&operation=PURCHASE&order_description=Thanh%20toán%20đơn%20hàng%20%2312345&order_invoice_number=INV_20231201_001&customer_id=CUST_001&success_url=https%3A%2F%2Fyoursite.com%2Fpayment%2Fsuccess&error_url=https%3A%2F%2Fyoursite.com%2Fpayment%2Ferror&cancel_url=https%3A%2F%2Fyoursite.com%2Fpayment%2Fcancel&signature=a1b2c3d4e5f6...
