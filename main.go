@@ -62,8 +62,8 @@ func (c *SePayPgClient) InitPaymentFields(
 func signFields(fields map[string]string, secretKey string) string {
 	// Các trường cần ký
 	signedFields := []string{
-		"merchant", "operation", "payment_method", "order_amount", "currency",
-		"order_invoice_number", "order_description", "customer_id",
+		"merchant","currency", "order_amount", "operation", "order_description", 
+		"order_invoice_number", "customer_id",
 		"success_url", "error_url", "cancel_url",
 	}
 
@@ -111,6 +111,7 @@ func main() {
 
 	checkoutFormFields["merchant"] = client.MerchantID
 	checkoutFormFields["signature"] = signFields(checkoutFormFields, client.SecretKey) // Thêm chữ ký bảo mật
+	fmt.Println("Signature:", checkoutFormFields["signature"])
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		tmpl := `
